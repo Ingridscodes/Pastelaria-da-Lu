@@ -1,0 +1,532 @@
+<!doctype html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Pastelaria — Pedidos</title>
+
+  <style>
+    
+  /* Fonte melhor (sem baixar nada) */
+  :root{
+    --r: 18px;
+    --bg: #0b0b0f;
+    --card: rgba(255,255,255,.92);
+    --stroke: rgba(255,255,255,.18);
+    --text: #141414;
+    --muted: rgba(20,20,20,.68);
+    --orange1:#ff7a18;
+    --orange2:#ff3d6e;
+    --orange3:#ffb703;
+    --shadow: 0 18px 40px rgba(0,0,0,.18);
+  }
+
+  *{ box-sizing: border-box; }
+  html, body { height:100%; }
+
+  body{
+    margin:0;
+    color: var(--text);
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, "Helvetica Neue", "Noto Sans", "Liberation Sans", sans-serif;
+    background:
+      radial-gradient(1000px 700px at 20% -10%, rgba(255,122,24,.50), transparent 55%),
+      radial-gradient(900px 650px at 100% 0%, rgba(255,61,110,.35), transparent 60%),
+      radial-gradient(800px 600px at 70% 110%, rgba(255,183,3,.30), transparent 55%),
+      linear-gradient(180deg, #0b0b0f 0%, #0f1118 50%, #0b0b0f 100%);
+  }
+
+  header{
+    position: sticky;
+    top:0;
+    z-index: 10;
+    color:#fff;
+    padding: 18px 14px;
+    background:
+      linear-gradient(135deg, rgba(255,122,24,.92) 0%, rgba(255,61,110,.86) 50%, rgba(255,183,3,.78) 100%);
+    box-shadow: 0 10px 30px rgba(0,0,0,.25);
+    backdrop-filter: blur(10px);
+  }
+
+  header .wrap{
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap:12px;
+  }
+
+  header h1{
+    margin:0 0 6px;
+    font-size: 22px;
+    letter-spacing: .2px;
+  }
+
+  header p{
+    margin:0;
+    opacity: .95;
+    font-size: 13px;
+    line-height: 1.35;
+  }
+
+  .wrap{
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 14px;
+  }
+
+  .grid{
+    display:grid;
+    gap:14px;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    align-items:start;
+  }
+
+  .card{
+    background: var(--card);
+    border-radius: var(--r);
+    padding: 16px;
+    box-shadow: var(--shadow);
+    border: 1px solid rgba(255,255,255,.55);
+    backdrop-filter: blur(10px);
+  }
+
+  h2{
+    margin: 0 0 10px;
+    font-size: 18px;
+    letter-spacing: .2px;
+  }
+
+  .muted{
+    color: var(--muted);
+    font-size: 13px;
+  }
+
+  .pill{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    padding: 8px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 800;
+    color: #fff;
+    background: linear-gradient(135deg, rgba(255,122,24,.95), rgba(255,61,110,.92));
+    box-shadow: 0 10px 22px rgba(255,122,24,.20);
+    margin-right: 8px;
+  }
+
+  /* Itens do menu */
+  .item{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    padding: 12px 0;
+    border-bottom: 1px solid rgba(0,0,0,.06);
+  }
+  .item:last-child{ border-bottom: 0; }
+
+  .name{
+    font-weight: 900;
+    letter-spacing: .1px;
+  }
+  .desc{
+    font-size: 12px;
+    color: rgba(20,20,20,.62);
+    margin-top: 4px;
+  }
+  .price{
+    font-weight: 900;
+    white-space: nowrap;
+  }
+
+  .qty{
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+
+  /* Botões +/- com gradiente */
+  .btn{
+    border: 0;
+    border-radius: 14px;
+    padding: 10px 12px;
+    cursor:pointer;
+    font-weight: 900;
+    color:#111;
+    background: linear-gradient(180deg, rgba(255,255,255,.98), rgba(255,255,255,.88));
+    box-shadow: 0 10px 18px rgba(0,0,0,.12);
+  }
+  .btn:hover{ filter: brightness(1.02); }
+  .btn:active{ transform: translateY(1px); }
+
+  /* Botão principal WhatsApp */
+  .btnPrimary{
+    width:100%;
+    border:0;
+    border-radius: 16px;
+    padding: 14px 16px;
+    cursor:pointer;
+    font-weight: 950;
+    font-size: 16px;
+    color:#0b0b0f;
+    background: linear-gradient(135deg, var(--orange1) 0%, var(--orange2) 55%, var(--orange3) 110%);
+    box-shadow: 0 18px 30px rgba(255,122,24,.22);
+  }
+  .btnPrimary:hover{ filter: brightness(1.02); }
+  .btnPrimary:active{ transform: translateY(1px); }
+
+  .btnGhost{
+    width:100%;
+    border-radius: 16px;
+    padding: 12px 14px;
+    font-weight: 900;
+    cursor:pointer;
+    color:#111;
+    border: 1px solid rgba(0,0,0,.10);
+    background: rgba(255,255,255,.9);
+  }
+  .btnGhost:hover{ filter: brightness(1.02); }
+
+  /* Inputs mais “app” */
+  label{
+    display:block;
+    font-weight: 900;
+    margin: 10px 0 6px;
+    font-size: 13px;
+    color: rgba(20,20,20,.80);
+  }
+
+  input, select, textarea{
+    width:100%;
+    padding: 12px 12px;
+    border-radius: 16px;
+    border: 1px solid rgba(0,0,0,.10);
+    background: rgba(255,255,255,.95);
+    font-size: 16px;
+    outline: none;
+    box-shadow: 0 10px 18px rgba(0,0,0,.06);
+  }
+  input:focus, select:focus, textarea:focus{
+    border-color: rgba(255,122,24,.55);
+    box-shadow: 0 0 0 5px rgba(255,122,24,.18), 0 12px 22px rgba(0,0,0,.08);
+  }
+
+  textarea{ min-height: 95px; resize: vertical; }
+
+  .row{
+    display:grid;
+    gap:10px;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  /* Carrinho */
+  .cartLine{
+    display:flex;
+    justify-content:space-between;
+    gap:10px;
+    padding: 10px 0;
+    border-bottom: 1px dashed rgba(0,0,0,.10);
+  }
+  .cartLine:last-child{ border-bottom:0; }
+
+  .total{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding-top: 12px;
+    font-weight: 950;
+    font-size: 18px;
+  }
+
+  /* Aviso */
+  .warn{
+    color:#b00020;
+    font-size: 13px;
+    margin-top: 10px;
+    display:none;
+    font-weight: 800;
+  }
+
+  /* Responsivo */
+  @media (max-width: 420px){
+    header h1{ font-size: 20px; }
+    .row{ grid-template-columns: 1fr; }
+    .wrap{ padding: 12px; }
+    .card{ padding: 14px; }
+  }
+
+  </style>
+</head>
+
+<body>
+  <header>
+    <div class="wrap">
+      <h1>PASTELARIA DA LU </h1>
+      <p>🕒 Seg–Sáb 18h–23h • 🚚 Entrega/Retirada • 💳 Pix/Dinheiro/Cartão na entrega</p>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="grid">
+      <!-- CARDÁPIO -->
+      <section class="card">
+        <h2>Cardápio</h2>
+        <p class="muted">Toque em <b>+</b> para adicionar e <b>–</b> para remover.</p>
+
+        <div class="pill">Tradicionais</div>
+        <div id="menuTradicionais"></div>
+
+        <div style="height:10px;"></div>
+        <div class="pill">Especiais</div>
+        <div id="menuEspeciais"></div>
+
+        <div style="height:10px;"></div>
+        <div class="pill">Bebidas</div>
+        <div id="menuBebidas"></div>
+      </section>
+
+      <!-- CARRINHO + DADOS -->
+      <section class="card">
+        <h2>Seu pedido</h2>
+        <div id="cart"></div>
+        <div class="total">
+          <span>Total</span>
+          <span id="total">R$ 0,00</span>
+        </div>
+
+        <div style="height:10px;"></div>
+        <button class="btnGhost" onclick="limpar()">Limpar pedido</button>
+
+        <hr style="border:0;border-top:1px solid #eee;margin:14px 0;">
+
+        <h2>Entrega & Pagamento</h2>
+
+        <div class="row">
+          <div>
+            <label for="tipo">Tipo</label>
+            <select id="tipo" onchange="atualizarCampos()">
+              <option value="ENTREGA">Entrega</option>
+              <option value="RETIRADA">Retirada</option>
+            </select>
+          </div>
+          <div>
+            <label for="pagamento">Pagamento</label>
+            <select id="pagamento">
+              <option value="PIX">Pix</option>
+              <option value="DINHEIRO">Dinheiro</option>
+              <option value="CARTAO">Cartão na entrega</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="enderecoBox">
+          <label for="endereco">Endereço (Entrega)</label>
+          <textarea id="endereco" placeholder="Rua, nº, bairro + ponto de referência"></textarea>
+        </div>
+
+        <label for="obs">Observações</label>
+        <textarea id="obs" placeholder="Sem cebola, bem passado, alergia, etc. (opcional)"></textarea>
+
+        <p id="warn" class="warn">Adicione pelo menos 1 item para enviar 🙂</p>
+
+        <div style="height:10px;"></div>
+        <button class="btnPrimary" onclick="enviarWhatsApp()">Faça seu pedido </button>
+        <p class="muted" style="margin-top:10px;">
+          O WhatsApp abrirá com a mensagem pronta.
+        </p>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    // ✅ TROQUE PARA O NÚMERO REAL (DDI+DDD+NUMERO, sem espaços):
+    // Ex: (66) 99999-9999 -> 5566999999999
+    const WHATSAPP_NUMBER = "5566999999999";
+
+    // Taxa de entrega simples (você pode ajustar ou remover)
+    const TAXA_ENTREGA = 5.00;
+
+    const MENU = {
+      tradicionais: [
+        { id:"carne", nome:"Pastel de Carne", desc:"Carne temperada", preco:10.00 },
+        { id:"queijo", nome:"Pastel de Queijo", desc:"Queijo derretendo", preco:10.00 },
+        { id:"frango", nome:"Pastel de Frango", desc:"Frango desfiado", preco:10.00 },
+        { id:"calabresa", nome:"Pastel de Calabresa", desc:"Calabresa acebolada", preco:10.00 },
+      ],
+      especiais: [
+        { id:"carne_queijo", nome:"Carne com Queijo", desc:"Mais recheio", preco:12.00 },
+        { id:"frango_catupiry", nome:"Frango com Catupiry", desc:"Cremoso", preco:12.00 },
+        { id:"quatro_queijos", nome:"4 Queijos", desc:"Mix de queijos", preco:12.00 },
+        { id:"chocolate", nome:"Chocolate", desc:"Doce", preco:12.00 },
+      ],
+      bebidas: [
+        { id:"coca_lata", nome:"Refrigerante lata", desc:"350ml", preco:6.00 },
+        { id:"agua", nome:"Água", desc:"500ml", preco:4.00 },
+        { id:"suco", nome:"Suco", desc:"300ml", preco:7.00 },
+      ]
+    };
+
+    // carrinho: { id: {nome, preco, qtd} }
+    const cart = {};
+
+    function brl(v){
+      return v.toLocaleString("pt-BR", { style:"currency", currency:"BRL" });
+    }
+
+    function renderMenu(lista, targetId){
+      const el = document.getElementById(targetId);
+      el.innerHTML = "";
+      lista.forEach(p => {
+        const qtd = cart[p.id]?.qtd || 0;
+        const div = document.createElement("div");
+        div.className = "item";
+        div.innerHTML = `
+          <div>
+            <div class="name">${p.nome}</div>
+            <div class="desc">${p.desc}</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:12px;">
+            <div class="price">${brl(p.preco)}</div>
+            <div class="qty">
+              <button class="btn" onclick="add('${p.id}', -1)">–</button>
+              <div style="min-width:22px;text-align:center;font-weight:800;">${qtd}</div>
+              <button class="btn" onclick="add('${p.id}', 1)">+</button>
+            </div>
+          </div>
+        `;
+        el.appendChild(div);
+      });
+    }
+
+    function add(id, delta){
+      // encontra no menu
+      const produto = [...MENU.tradicionais, ...MENU.especiais, ...MENU.bebidas].find(x => x.id === id);
+      if (!produto) return;
+
+      if (!cart[id]) cart[id] = { nome: produto.nome, preco: produto.preco, qtd: 0 };
+      cart[id].qtd += delta;
+
+      if (cart[id].qtd <= 0) delete cart[id];
+
+      renderAll();
+    }
+
+    function limpar(){
+      Object.keys(cart).forEach(k => delete cart[k]);
+      renderAll();
+    }
+
+    function calcularTotal(){
+      let total = 0;
+      Object.values(cart).forEach(i => total += i.preco * i.qtd);
+
+      const tipo = document.getElementById("tipo").value;
+      if (tipo === "ENTREGA" && total > 0) total += TAXA_ENTREGA;
+
+      return total;
+    }
+
+    function renderCart(){
+      const el = document.getElementById("cart");
+      const items = Object.entries(cart);
+
+      if (items.length === 0){
+        el.innerHTML = `<p class="muted">Seu carrinho está vazio. Adicione itens no cardápio 🙂</p>`;
+        return;
+      }
+
+      el.innerHTML = "";
+      items.forEach(([id, i]) => {
+        const line = document.createElement("div");
+        line.className = "cartLine";
+        line.innerHTML = `
+          <div>
+            <b>${i.qtd}x</b> ${i.nome}
+            <div class="muted" style="margin-top:2px;">${brl(i.preco)} cada</div>
+          </div>
+          <div style="text-align:right;">
+            <b>${brl(i.preco * i.qtd)}</b><br>
+            <button class="btn" style="padding:8px 10px;margin-top:6px;" onclick="add('${id}', -1)">Remover</button>
+          </div>
+        `;
+        el.appendChild(line);
+      });
+
+      const tipo = document.getElementById("tipo").value;
+      if (tipo === "ENTREGA") {
+        const fee = document.createElement("div");
+        fee.className = "cartLine";
+        fee.innerHTML = `<div class="muted">Taxa de entrega</div><div><b>${brl(TAXA_ENTREGA)}</b></div>`;
+        el.appendChild(fee);
+      }
+    }
+
+    function atualizarCampos(){
+      const tipo = document.getElementById("tipo").value;
+      const box = document.getElementById("enderecoBox");
+      box.style.display = (tipo === "ENTREGA") ? "block" : "none";
+      renderAll();
+    }
+
+    function renderAll(){
+      renderMenu(MENU.tradicionais, "menuTradicionais");
+      renderMenu(MENU.especiais, "menuEspeciais");
+      renderMenu(MENU.bebidas, "menuBebidas");
+      renderCart();
+      document.getElementById("total").textContent = brl(calcularTotal());
+      document.getElementById("warn").style.display = "none";
+    }
+
+    function montarMensagem(){
+      const tipo = document.getElementById("tipo").value;
+      const pagamento = document.getElementById("pagamento").value;
+      const endereco = document.getElementById("endereco").value.trim();
+      const obs = document.getElementById("obs").value.trim();
+
+      const itens = Object.values(cart).map(i => `${i.qtd}x ${i.nome}`).join("\n");
+      const total = brl(calcularTotal());
+
+      let msg = `Olá! Quero fazer um pedido:\n\n`;
+      msg += `✅ Itens:\n${itens}\n\n`;
+
+      if (tipo === "ENTREGA") {
+        msg += `🛵 Tipo de pagamento: Entrega\n`;
+        msg += `📍 Endereço: ${endereco || "vou enviar em seguida"}\n`;
+        msg += `💸 Taxa de entrega: ${brl(TAXA_ENTREGA)}\n\n`;
+      } else {
+        msg += `🏪 Tipo: Retirada\n\n`;
+      }
+
+      msg += `💳 Pagamento: ${pagamento}\n`;
+      if (obs) msg += `📝 Observações: ${obs}\n`;
+      msg += `\n💰 Total: ${total}`;
+
+      return msg;
+    }
+
+    function enviarWhatsApp(){
+      if (Object.keys(cart).length === 0){
+        document.getElementById("warn").style.display = "block";
+        return;
+      }
+
+      const tipo = document.getElementById("tipo").value;
+      if (tipo === "ENTREGA"){
+        const endereco = document.getElementById("endereco").value.trim();
+        if (!endereco){
+          // não bloqueia, mas avisa
+          alert("Coloque o endereço (ou pelo menos bairro/ponto de referência) 🙂");
+        }
+      }
+
+      const msg = montarMensagem();
+      const url = `https://wa.me/${5566981446127}?text=${encodeURIComponent(msg)}`;
+      window.open(url, "_blank");
+    }
+
+    // inicia
+    atualizarCampos();
+    renderAll();
+  </script>
+</body>
+</html>
